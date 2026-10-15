@@ -62,7 +62,7 @@ class PdfController extends Controller
             'year' => $currentYear,
         ]; 
               
-        $pdf = PDF::loadView('pages.file-downloads.SKU-download', $data);
+        $pdf = PDF::loadView('pages.templates.SKU-download', $data);
        
         return $pdf->stream('SKU_' . $request->nama . '.pdf');
     }  
@@ -351,6 +351,59 @@ class PdfController extends Controller
 
         $pdf = PDF::loadView('pages.file-downloads.perpindahan-penduduk-download', $data);
         return $pdf->stream('SP.pdf');
-
     }
+
+    public function previewPDF(request $request){            
+        try {
+            $path = public_path('assets/img/logo.jpg');
+            $pekerjaan = Pekerjaan::find($request->pekerjaan);
+
+            if (!file_exists($path)) {
+                throw new \RuntimeException(
+                    'Logo tidak ditemukan: ' . $path
+                );
+            }
+
+            $base64Image = $this->base64Image($path);
+
+            $data = [
+                'base64Image' => $base64Image,
+                'nik' => $request->nik,
+                'nama' => $request->nama,
+                'tempatLahir' => $request->tempatLahir,
+                'tanggalLahir' => Carbon::parse(
+                                        $request->tanggalLahir
+                                    )->translatedFormat('d F Y'),
+                'pekerjaan' => $pekerjaan,
+                'agama' => $request->agama,
+                'usaha' => $request->usaha,
+                'jabatanPerangkat' => $request->jabatanPerangkat,
+                'namaPerangkat' => $request->namaPerangkat,
+                'alamat' => $request->alamat,                
+                'rt' => $request->rt,
+                'rw' => $request->rw,
+                'date' => Carbon::now()->translatedFormat('d F Y'),
+                'year' => Carbon::now()->year,
+            ];
+
+            $pdf = Pdf::loadView(
+                'pages.templates.SKU-download',
+                $data
+            );
+
+            return $pdf->stream('preview.pdf');
+
+        } catch (Throwable $e) {
+            Log::error('Preview PDF gagal', [
+                'message' => $e->getMessage(),
+                'file' => $e->getFile(),
+                'line' => $e->getLine(),
+            ]);
+
+            return response()->json([
+                'message' => 'Gagal membuat PDF.',
+                'error' => $e->getMessage(),
+            ], 500);
+        }     
+    }   
 }

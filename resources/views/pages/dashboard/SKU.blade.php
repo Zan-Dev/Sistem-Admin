@@ -22,35 +22,31 @@
                           <form action="{{ route('skuDownload') }}" method="POST" class="register-form" id="register-form">   
                             @csrf
                             <h2>Buat Surat Keterangan Usaha</h2>                          
-                            <div class="form-group-full">
+                            <div class="form-group-full autocomplete" data-autocomplete="1" data-url="{{ route('searchPenduduk') }}">
                               <label for="nik_1">NIK</label>
-                              <input type="text" name="nik_1" id="search_nik" required/>
-                              <div id="searchResult"></div>
-                              <datalist id="NIKList">
-                                @foreach($penduduk as $data)
-                                <option value="{{ $data->nik }}">{{ $data->nik }}</option>
-                                @endforeach
-                              </datalist>
+                              <input type="text" name="nik" id="nik_1" autocomplete="off"
+                                  placeholder="Masukkan NIK atau Nama" required/>
+                              <ul class="autocomplete-list" hidden></ul>                              
                             </div>
                             <div class="form-group-full">
                                 <label for="nama_1">Nama</label>
-                                <input type="text" name="nama_1" id="nama_1" required/>
+                                <input type="text" name="nama" id="nama_1" required/>
                             </div>                       
                             <div class="form-group-full">
                                 <label for="tempatLahir_1">Tempat Lahir</label>
-                                <input type="text" name="tempatLahir_1" id="tempatLahir_1" required/>
+                                <input type="text" name="tempatLahir" id="tempatLahir_1" required/>
                             </div>
                             <div class="form-group">
                                 <label for="tanggaLahir_1">Tanggal Lahir</label>
                                 <div class="col-sm-10">
-                                    <input type="date" name="tanggalLahir_1" id="tanggalLahir_1" class="form-control" required>
+                                    <input type="date" name="tanggalLahir" id="tanggalLahir_1" class="form-control" required>
                                 </div>
                             </div>         
                             <div class="form-row">
                                 <div class="form-group">
                                     <label for="alamat_1">Alamat</label>
                                     <div class="form-select">
-                                        <select name="alamat_1" id="alamat_1" onchange="setRW()" required>
+                                        <select name="alamat" id="alamat_1" onchange="setRW()" required>
                                             <option value=""></option>
                                             <option value="Manggungmangu">Manggungmangu</option>
                                             <option value="Parakan">Parakan</option>
@@ -62,7 +58,7 @@
                                 <div class="form-group-rw">
                                     <label for="rw_1">RW</label>
                                     <div class="form-select">
-                                        <select name="rw_1" id="rw_1" required>
+                                        <select name="rw" id="rw_1" required>
                                             <option value=""></option>
                                             <option id="rw1" value="1">1</option>
                                             <option id="rw2" value="2">2</option>
@@ -74,7 +70,7 @@
                                 <div class="form-group-rt" >
                                     <label for="rt_1">RT</label>
                                     <div class="form-select">
-                                        <select name="rt_1" id="rt_1" required>
+                                        <select name="rt" id="rt_1" required>
                                             <option value=""></option>
                                             <option id="rt1" value="1">1</option>
                                             <option id="rt2" value="2">2</option>
@@ -106,7 +102,7 @@
                                 <div class="form-group">
                                     <label for="agama_1">Agama</label>
                                     <div class="form-select">
-                                        <select name="agama_1" id="agama_1" required>
+                                        <select name="agama" id="agama_1" required>
                                             <option value=""></option>
                                             <option value="Islam">Islam</option>
                                             <option value="Hindu">Hindu</option>
@@ -121,7 +117,7 @@
                                 <div class="form-group">
                                   <label for="pekerjaan_1">Pekerjaan</label>
                                   <div class="form-select">
-                                      <select name="pekerjaan_1" id="pekerjaan_1" required>
+                                      <select name="pekerjaan" id="pekerjaan_1" required>
                                           @foreach($pekerjaan as $kerja)
                                               <option value="{{ $kerja->id }}" id="pekerjaan_1">{{ $kerja->pekerjaan }}</option>
                                           @endforeach
@@ -145,10 +141,28 @@
                                   <span class="select-icon"><i class="zmdi zmdi-chevron-down"></i></span>
                               </div>
                             </div> 
-                            <div class="form-submit">                                                             
-                              <button class="submit" id="submit">Buat</button>                                                                                    
-                            </div>
+                            <div class="button-container">                              
+                              <button class="submit" id="submit">Buat</button>                                                                                                                  
+                              <button type="button" id="previewButton" data-url="{{ route('previewPDF') }}" class="preview">
+                                  Preview PDF
+                              </button>
+                            </div>                                                                               
                           </form>
+                          <div id="pdfLoading" style="display: none; margin-top: 20px;">
+                              <div class="pdf-spinner"></div>
+                              <p>Sedang membuat preview PDF, harap tunggu...</p>
+                          </div>
+                          <div id="pdfPreview" style="display: none;">
+                              <h4>Preview Dokumen</h4>
+                              <iframe
+                                  id="pdfFrame"
+                                  src=""
+                                  width="100%"
+                                  height="800px"
+                                  style="border: 1px solid #ddd;">
+                              </iframe>
+                          </div>
+
                         </div>
                       </div>
                     </div>                    

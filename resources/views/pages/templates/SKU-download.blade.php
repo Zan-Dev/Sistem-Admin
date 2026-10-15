@@ -46,6 +46,11 @@
             margin-bottom: 2px;
         }
 
+        .data-label{
+            vertical-align: top;
+            width: 200px;
+        }
+
         .content{
             margin-left: 70px;
             margin-right: 50px;
@@ -71,6 +76,7 @@
         .signature{
             margin-top: 50px;
         }
+        
 
     </style>
 </head>
@@ -100,32 +106,32 @@
             <p>Kepala Desa Manggungmangu Kecamatan Plantungan Kabupaten Kendal, dengan ini menerangkan bahwa :</p>
             <table class="table-content">
                 <tr>
-                    <td style="width: 50px;">Nama</td>
+                    <td class="data-label">Nama</td>
                     <td style="text-align: right; width: 50px;">:</td>
                     <td>{{ $nama }}</td>
                 </tr>
                 <tr>
-                    <td>NIK</td>
+                    <td class="data-label">NIK</td>
                     <td style="text-align: right; width: 50px;">:</td>
                     <td>{{ $nik }}</td>
                 </tr>
                 <tr>
-                    <td>Tempat/Tgl. Lahir</td>
+                    <td class="data-label">Tempat/Tgl. Lahir</td>
                     <td style="text-align: right; width: 50px;">:</td>
                     <td>{{ $tempatLahir }} / {{ $tanggalLahir }}</td>
                 </tr>
                 <tr>
-                    <td>Agama</td>
+                    <td class="data-label">Agama</td>
                     <td style="text-align: right; width: 50px;">:</td>
                     <td>{{ $agama }}</td>
                 </tr>
                 <tr>
-                    <td>Pekerjaan</td>
+                    <td class="data-label">Pekerjaan</td>
                     <td style="text-align: right; width: 50px;">:</td>
-                    <td>{{ $pekerjaan }}</td>
+                    <td>{{ $pekerjaan->pekerjaan }}</td>
                 </tr>
                 <tr>
-                    <td style="vertical-align: top;">Alamat</td>
+                    <td class="data-label">Alamat</td>
                     <td style="vertical-align: top; text-align: right; width: 50px;">:</td>
                     <td>Dusun {{ $alamat }} RT 0{{ $rt }} RW 0{{ $rw }} Desa Manggungmangu Kecamatan Plantungan Kabupaten Kendal</td>
                 </tr>

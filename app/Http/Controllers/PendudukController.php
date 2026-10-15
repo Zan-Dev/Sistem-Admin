@@ -13,12 +13,18 @@ use Illuminate\Support\Facades\Log;
 class PendudukController extends Controller
 {
     function search(Request $request){
-        $search = $request->input('search');
+        $q = trim($request->query('q', ''));
 
-        $penduduk = Penduduk::where('nik', 'like', "%$search%")
-            ->orWhere('nama', 'like', "%$search%")
-            ->get();
-        return response()->json($penduduk);
+        if (strlen($q) < 2) {
+            return response()->json([]);
+        }
+
+        return Penduduk::query()
+            ->where('nik', 'like', "{$q}%")
+            ->orWhere('nama', 'like', "%{$q}%")
+            ->select('nik', 'nama')
+            ->limit(10)
+            ->get();         
     }
 
     function dataPenduduk(){

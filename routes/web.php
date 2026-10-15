@@ -26,7 +26,7 @@ Route::middleware('guest')->group(function () {
 |--------------------------------------------------------------------------
 */
 
-Route::middleware('auth')->group(function () {
+Route::middleware(['auth', 'throttle:60,1'])->group(function () {
 
     Route::get('/', [DashboardController::class, 'showDashboard'])->name('dashboard');
 
@@ -135,6 +135,8 @@ Route::middleware('auth')->group(function () {
 
         Route::post('/pendaftaran-akta-download', 'generatePendaftaranAkta')->name('PendaftaranAktaDownload');
         Route::post('/perubahan-elemen-download', 'generatePerubahanElemen')->name('PerubahanElemenDownload');
+
+        Route::post('/preview-pdf', 'previewPDF')->name('previewPDF');
 
     });
 

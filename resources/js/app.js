@@ -7,6 +7,8 @@ import { initAlamatRw } from './pages/alamat-rw-rt';
 import { initAutoFill } from './pages/autofill-penduduk';
 import { initWizard } from './pages/wizard';
 import { initDynamicRows } from './pages/dynamic-rows';
+import { initNikAutocomplete } from './pages/nik-autocomplete';
+import { initPreviewPDF } from './pages/preview-pdf';
 
 document.addEventListener('DOMContentLoaded', () => {
   // Template / layout
@@ -23,4 +25,6 @@ document.addEventListener('DOMContentLoaded', () => {
   initAutoFill();
   initWizard();
   initDynamicRows();
+  initNikAutocomplete();
+  initPreviewPDF();
 });

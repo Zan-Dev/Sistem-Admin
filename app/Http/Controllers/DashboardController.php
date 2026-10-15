@@ -64,16 +64,32 @@ class DashboardController extends Controller
         return view('pages.dashboard.perubahan-elemen', compact('pekerjaan', 'penduduk'));
     }
 
+   // DashboardController.php
     public function getPendudukByNik(Request $request)
-    {        
-        $nik = $request->input('nik');
-        $penduduk = Penduduk::where('nik', $nik)->first();
+    {
+        $penduduk = Penduduk::with('kk')
+            ->where('nik', $request->query('nik'))
+            ->first();
 
-        if ($penduduk) {
-            return response()->json($penduduk);
-        } else {
-            return response()->json(['error' => 'Data not found'], 404);
+        if (!$penduduk) {
+            return response()->json(null, 404);
         }
+
+        return response()->json([
+            'nama'            => $penduduk->nama,
+            'noKK'            => $penduduk->noKK,
+            'tempatLahir'     => $penduduk->tempatLahir,
+            'tanggalLahir'    => $penduduk->tanggalLahir,
+            'agama'           => $penduduk->agama,
+            'pekerjaan_id'    => $penduduk->pekerjaan_id,
+            'kewarganegaraan' => $penduduk->kewarganegaraan,
+            'shdk'            => $penduduk->shdk,
+
+            // dari tabel KK (null-safe kalau KK-nya tidak ada)
+            'alamat'          => $penduduk->kk?->alamat,
+            'rt'              => $penduduk->kk?->rt,
+            'rw'              => $penduduk->kk?->rw,
+        ]);
     }
 
 }

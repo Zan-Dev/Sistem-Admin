@@ -20,7 +20,7 @@ const FIELD_MAP = {
   shdk: 'shdk',
 };
 
-async function autoFill(suffix) {
+export async function autoFill(suffix) {
   const nikInput = document.getElementById(`nik_${suffix}`);
   if (!nikInput?.value) return;
 
@@ -32,7 +32,7 @@ async function autoFill(suffix) {
     const data = await res.json();
 
     Object.entries(FIELD_MAP).forEach(([fieldId, key]) => {
-      const el = document.getElementById(`${fieldId}_${suffix}`);
+      const el = document.getElementById(`${fieldId}_${suffix}`);      
       if (el && data[key] !== undefined) el.value = data[key] ?? '';
     });
   } catch (err) {
@@ -47,3 +47,5 @@ export function initAutoFill() {
     if (el) autoFill(el.dataset.autofill);
   });
 }
+
+
