@@ -19,8 +19,9 @@
                     <div class="container-flex">
                       <div class="signup-content">                
                         <div class="signup-form">
-                          <form action="{{ route('skuDownload') }}" method="POST" class="register-form" id="register-form">   
+                          <form action="{{ route('generatePDF') }}" method="POST" class="register-form" id="register-form">   
                             @csrf
+                            <input type="hidden" name="type" value="SKU" />
                             <h2>Buat Surat Keterangan Usaha</h2>                          
                             <div class="form-group-full autocomplete" data-autocomplete="1" data-url="{{ route('searchPenduduk') }}">
                               <label for="nik_1">NIK</label>
@@ -140,10 +141,9 @@
                                   </select>
                                   <span class="select-icon"><i class="zmdi zmdi-chevron-down"></i></span>
                               </div>
-                            </div> 
-                            <div class="button-container">                              
-                              <button class="submit" id="submit">Buat</button>                                                                                                                  
-                              <button type="button" id="previewButton" data-url="{{ route('previewPDF') }}" class="preview">
+                            </div>                             
+                            <div class="button-container">                                                                                                                                                                        
+                              <button type="button" id="previewButton" data-url="{{ route('generatePDF') }}" class="preview">
                                   Preview PDF
                               </button>
                             </div>                                                                               
@@ -153,6 +153,9 @@
                               <p>Sedang membuat preview PDF, harap tunggu...</p>
                           </div>
                           <div id="pdfPreview" style="display: none;">
+                              <div class="button-container">
+                                <button id="downloadPDFButton" class="download">Download PDF</button>
+                              </div>                              
                               <h4>Preview Dokumen</h4>
                               <iframe
                                   id="pdfFrame"

@@ -21,19 +21,16 @@
                         <div class="signup-form">
                           <form action="{{ route('SuratPengantarDownload') }}" method="POST" class="register-form" id="register-form">   
                             @csrf
+                            <input type="hidden" name="type" value="SP" />
                             <h2>Buat Surat Pengantar</h2>                          
-                            <div class="form-group-full">
+                            <div class="form-group-full autocomplete" data-autocomplete="1" data-url="{{ route('searchPenduduk') }}">
                               <label for="nik_1">NIK</label>                              
-                              <input type="text" name="nik_1" id="nik_1" list="NIKList" onchange="auto_fill_1()" required/>
-                              <datalist id="NIKList">
-                                @foreach($penduduk as $data)
-                                <option value="{{ $data->nik }}">{{ $data->nik }}</option>
-                                @endforeach
-                              </datalist>
+                              <input type="text" name="nik_1" id="nik_1" autocomplete="off" placeholder="Masukkan NIK atau Nama" required/>
+                              <ul class="autocomplete-list" hidden></ul>
                             </div>
                             <div class="form-group-full">
-                                <label for="noKK_1">No KK</label>
-                                <input type="text" name="noKK_1" id="noKK_1" required/>
+                                <label for="kkId_1">No KK</label>
+                                <input type="text" name="kkId_1" id="kkId_1" required/>
                             </div>
                             <div class="form-group-full">
                                 <label for="nama_1">Nama</label>
@@ -176,10 +173,29 @@
                                   <span class="select-icon"><i class="zmdi zmdi-chevron-down"></i></span>
                               </div>
                             </div> 
-                            <div class="form-submit">                                                             
-                              <button class="submit" id="submit">Buat</button>                                                                                    
-                            </div>
+                            <div class="button-container">                                                            
+                              <button type="button" id="previewButton" data-url="{{ route('generatePDF') }}" class="preview">
+                                  Preview PDF
+                              </button>
+                            </div>                                                                               
                           </form>
+                          <div id="pdfLoading" style="display: none; margin-top: 20px;">
+                              <div class="pdf-spinner"></div>
+                              <p>Sedang membuat preview PDF, harap tunggu...</p>
+                          </div>
+                          <div id="pdfPreview" style="display: none;">
+                              <div class="button-container">
+                                <button id="downloadPDFButton" class="download">Download PDF</button>
+                              </div>
+                              <h4>Preview Dokumen</h4>
+                              <iframe
+                                  id="pdfFrame"
+                                  src=""
+                                  width="100%"
+                                  height="800px"
+                                  style="border: 1px solid #ddd;">
+                              </iframe>
+                          </div>
                         </div>
                       </div>
                     </div>                    

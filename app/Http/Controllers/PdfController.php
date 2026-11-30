@@ -32,39 +32,57 @@ class PdfController extends Controller
      */
     public function generateSKU(Request $request)
     {
-        // $penduduk = Penduduk::find($id);     
+        try {
+            $path = public_path('assets/img/logo.jpg');
+            $pekerjaan = Pekerjaan::find($request->pekerjaan);
 
-        $nikPerangkat = $request->ttdPerangkat;        
-        $perangkat = Pegawai::where('nik',$nikPerangkat)->first(); 
-        $namaPerangkat = Penduduk::where('nik',$nikPerangkat)->first();
-        $pekerjaan = Pekerjaan::find($request->pekerjaan_1);
-        Carbon::setLocale('id');
-        $path = public_path('assets/img/logo.jpg');
-        $base64Image = $this->base64Image($path);
-        $currentYear = Carbon::now()->year;
-        $currentDate = Carbon::now()->translatedFormat('d F Y');
+            if (!file_exists($path)) {
+                throw new \RuntimeException(
+                    'Logo tidak ditemukan: ' . $path
+                );
+            }
 
-        $data = [
-            'nik' => $request->nik_1,
-            'nama' => $request->nama_1,
-            'tempatLahir' => $request->tempatLahir_1,    
-            'tanggalLahir' => Carbon::parse($request->tanggalLahir_1)->translatedFormat('d F Y'),
-            'pekerjaan' => $pekerjaan->pekerjaan,
-            'agama' => $request->agama_1,
-            'alamat' => $request->alamat_1,
-            'rw' => $request->rw_1,
-            'rt' => $request->rt_1,
-            'jabatanPerangkat' => $perangkat->jabatan,
-            'namaPerangkat' => $namaPerangkat->nama,
-            'usaha' => $request->usaha,
-            'base64Image' => $base64Image,
-            'date' => $currentDate, 
-            'year' => $currentYear,
-        ]; 
-              
-        $pdf = PDF::loadView('pages.templates.SKU-download', $data);
-       
-        return $pdf->stream('SKU_' . $request->nama . '.pdf');
+            $base64Image = $this->base64Image($path);
+
+            $data = [
+                'base64Image' => $base64Image,
+                'nik' => $request->nik,
+                'nama' => $request->nama,
+                'tempatLahir' => $request->tempatLahir,
+                'tanggalLahir' => Carbon::parse(
+                                        $request->tanggalLahir
+                                    )->translatedFormat('d F Y'),
+                'pekerjaan' => $pekerjaan,
+                'agama' => $request->agama,
+                'usaha' => $request->usaha,
+                'jabatanPerangkat' => $request->jabatanPerangkat,
+                'namaPerangkat' => $request->namaPerangkat,
+                'alamat' => $request->alamat,                
+                'rt' => $request->rt,
+                'rw' => $request->rw,
+                'date' => Carbon::now()->translatedFormat('d F Y'),
+                'year' => Carbon::now()->year,
+            ];
+
+            $pdf = Pdf::loadView(
+                'pages.templates.SKU-download',
+                $data
+            );
+
+            return $pdf->stream('preview.pdf');
+
+        } catch (Throwable $e) {
+            Log::error('Preview PDF gagal', [
+                'message' => $e->getMessage(),
+                'file' => $e->getFile(),
+                'line' => $e->getLine(),
+            ]);
+
+            return response()->json([
+                'message' => 'Gagal membuat PDF.',
+                'error' => $e->getMessage(),
+            ], 500);
+        }       
     }  
     
     public function generateSPMARMS(Request $request)
@@ -100,23 +118,21 @@ class PdfController extends Controller
     }  
 
     public function generateSP(Request $request)
-    {
-        // $penduduk = Penduduk::find($id);            
-        
+    {                
         Carbon::setLocale('id');
         $path = public_path('assets/img/logo.jpg');
         $base64Image = $this->base64Image($path);
         $pekerjaan = Pekerjaan::find($request->pekerjaan_1);
-        $penduduk = Penduduk::where('nik', $request->nik_1)->first();
+        $penduduk = Penduduk::where('nik', $request->nik_1)->first();        
         $nikPerangkat = $request->ttdPerangkat;        
-        $perangkat = Pegawai::where('nik',$nikPerangkat)->first(); 
+        $perangkat = Pegawai::where('nik',$nikPerangkat)->first();         
         $namaPerangkat = Penduduk::where('nik',$nikPerangkat)->first();     
         $currentYear = Carbon::now()->year;
         $currentDate = Carbon::now()->translatedFormat('d F Y');
 
         $data = [
             'nik' => $request->nik_1,
-            'noKK' => $request->noKK_1,
+            'kkId' => $request->kkId_1,
             'nama' => $request->nama_1,
             'tempatLahir' => $request->tempatLahir_1,    
             'tanggalLahir' => Carbon::parse($request->tanggalLahir_1)->translatedFormat('d F Y'),
@@ -136,7 +152,7 @@ class PdfController extends Controller
         ]; 
               
         // dd($data);
-        $pdf = PDF::loadView('pages.file-downloads.surat-pengantar-download', $data);
+        $pdf = PDF::loadView('pages.templates.surat-pengantar-download', $data);
        
         return $pdf->stream('Surat_Pengantar_' . $request->nama . '.pdf');
     }   
@@ -291,72 +307,17 @@ class PdfController extends Controller
     }   
 
     public function generateSPTJMKelahiran(Request $request)
-    {
-        // $penduduk = Penduduk::find($id);            
-        
+    {        
         Carbon::setLocale('id');
-        $path = public_path('assets/img/logo.jpg');
-        $base64Image = $this->base64Image($path);
-        $pekerjaan_1 = Pekerjaan::find($request->pekerjaan_1);    
-        $pekerjaan_2 = Pekerjaan::find($request->pekerjaan_2);
-        $pekerjaan_3 = Pekerjaan::find($request->pekerjaan_3);
-        $currentYear = Carbon::now()->year;
-        $currentDate = Carbon::now()->translatedFormat('d F Y');
-
-        $data = [
-            'nik_1' => $request->nik_1,
-            'noKK' => $request->noKK,
-            'nama_1' => $request->nama_1,
-            'anakKe' => $request->anakKe,
-            'jenisKelahiran' => $request->jenisKelahiran,
-            'tempatLahir_1' => $request->tempatLahir_1,    
-            'tanggalLahir_1' => Carbon::parse($request->tanggalLahir_1)->translatedFormat('d F Y'),
-            'pekerjaan_1' => $pekerjaan_1->pekerjaan,               
-            'alamat_1' => $request->alamat_1,
-            'rw_1' => $request->rw_1,
-            'rt_1' => $request->rt_1,           
-
-            'nik_2' => $request->nik_2,            
-            'nama_2' => $request->nama_2,
-            'tempatLahir_2' => $request->tempatLahir_2,    
-            'tanggalLahir_2' => Carbon::parse($request->tanggalLahir_2)->translatedFormat('d F Y'),
-            'pekerjaan_2' => $pekerjaan_2->pekerjaan,               
-            'alamat_2' => $request->alamat_2,
-            'rw_2' => $request->rw_2,
-            'rt_2' => $request->rt_2, 
-
-            'nik_3' => $request->nik_3,            
-            'nama_3' => $request->nama_3,
-            'tempatLahir_3' => $request->tempatLahir_3,    
-            'tanggalLahir_3' => Carbon::parse($request->tanggalLahir_3)->translatedFormat('d F Y'),
-            'pekerjaan_3' => $pekerjaan_3->pekerjaan,               
-            'alamat_3' => $request->alamat_3,
-            'rw_3' => $request->rw_3,
-            'rt_3' => $request->rt_3,   
-
-            'base64Image' => $base64Image,
-            'date' => $currentDate, 
-            'year' => $currentYear,
-        ]; 
-              
-        $pdf = PDF::loadView('pages.file-downloads.sptjm-kelahiran-download', $data);
-       
-        return $pdf->stream('SPTJM_KELAHIRAN_' . $request->nama . '.pdf');
-    }   
-
-    public function generatePDF(){
-        $path = public_path('assets/img/logo.jpg');
-        $base64Image = $this->base64Image($path);
-        $data = ['base64Image' => $base64Image,];
-
-        $pdf = PDF::loadView('pages.file-downloads.perpindahan-penduduk-download', $data);
-        return $pdf->stream('SP.pdf');
-    }
-
-    public function previewPDF(request $request){            
         try {
             $path = public_path('assets/img/logo.jpg');
             $pekerjaan = Pekerjaan::find($request->pekerjaan);
+            $base64Image = $this->base64Image($path);
+            $pekerjaan_1 = Pekerjaan::find($request->pekerjaan_1);    
+            $pekerjaan_2 = Pekerjaan::find($request->pekerjaan_2);
+            $pekerjaan_3 = Pekerjaan::find($request->pekerjaan_3);
+            $currentYear = Carbon::now()->year;
+            $currentDate = Carbon::now()->translatedFormat('d F Y');
 
             if (!file_exists($path)) {
                 throw new \RuntimeException(
@@ -367,31 +328,47 @@ class PdfController extends Controller
             $base64Image = $this->base64Image($path);
 
             $data = [
+                'nik_1' => $request->nik_1,
+                'noKK' => $request->noKK,
+                'nama_1' => $request->nama_1,
+                'anakKe' => $request->anakKe,
+                'jenisKelahiran' => $request->jenisKelahiran,
+                'tempatLahir_1' => $request->tempatLahir_1,    
+                'tanggalLahir_1' => Carbon::parse($request->tanggalLahir_1)->translatedFormat('d F Y'),
+                'pekerjaan_1' => $pekerjaan_1->pekerjaan,               
+                'alamat_1' => $request->alamat_1,
+                'rw_1' => $request->rw_1,
+                'rt_1' => $request->rt_1,           
+
+                'nik_2' => $request->nik_2,            
+                'nama_2' => $request->nama_2,
+                'tempatLahir_2' => $request->tempatLahir_2,    
+                'tanggalLahir_2' => Carbon::parse($request->tanggalLahir_2)->translatedFormat('d F Y'),
+                'pekerjaan_2' => $pekerjaan_2->pekerjaan,               
+                'alamat_2' => $request->alamat_2,
+                'rw_2' => $request->rw_2,
+                'rt_2' => $request->rt_2, 
+
+                'nik_3' => $request->nik_3,            
+                'nama_3' => $request->nama_3,
+                'tempatLahir_3' => $request->tempatLahir_3,    
+                'tanggalLahir_3' => Carbon::parse($request->tanggalLahir_3)->translatedFormat('d F Y'),
+                'pekerjaan_3' => $pekerjaan_3->pekerjaan,               
+                'alamat_3' => $request->alamat_3,
+                'rw_3' => $request->rw_3,
+                'rt_3' => $request->rt_3,   
+
                 'base64Image' => $base64Image,
-                'nik' => $request->nik,
-                'nama' => $request->nama,
-                'tempatLahir' => $request->tempatLahir,
-                'tanggalLahir' => Carbon::parse(
-                                        $request->tanggalLahir
-                                    )->translatedFormat('d F Y'),
-                'pekerjaan' => $pekerjaan,
-                'agama' => $request->agama,
-                'usaha' => $request->usaha,
-                'jabatanPerangkat' => $request->jabatanPerangkat,
-                'namaPerangkat' => $request->namaPerangkat,
-                'alamat' => $request->alamat,                
-                'rt' => $request->rt,
-                'rw' => $request->rw,
-                'date' => Carbon::now()->translatedFormat('d F Y'),
-                'year' => Carbon::now()->year,
-            ];
+                'date' => $currentDate, 
+                'year' => $currentYear,
+            ]; 
 
             $pdf = Pdf::loadView(
-                'pages.templates.SKU-download',
+                'pages.templates.sptjm-kelahiran-download',
                 $data
             );
 
-            return $pdf->stream('preview.pdf');
+            return $pdf->stream('SPTJM_KELAHIRAN_' . $request->nama . '.pdf');
 
         } catch (Throwable $e) {
             Log::error('Preview PDF gagal', [
@@ -404,6 +381,30 @@ class PdfController extends Controller
                 'message' => 'Gagal membuat PDF.',
                 'error' => $e->getMessage(),
             ], 500);
-        }     
-    }   
+        }  
+    }         
+
+    public function generatePDF(Request $request){
+        
+        $request->validate([
+            'type' => 'required|string|in:SKU,SPMARMS,SP,PendaftaranAkta,SPTJMPasutri,SPTJMKelahiran',
+        ]);
+
+        switch ($request->type) {
+            case 'SKU':
+                return $this->generateSKU($request);
+            case 'SPMARMS':
+                return $this->generateSPMARMS($request);
+            case 'SP':
+                return $this->generateSP($request);
+            case 'PendaftaranAkta':
+                return $this->generatePendaftaranAkta($request);
+            case 'SPTJMPasutri':
+                return $this->generateSPTJMPasutri($request);
+            case 'SPTJMKelahiran':
+                return $this->generateSPTJMKelahiran($request);
+            default:
+                return response()->json(['error' => 'Tipe PDF tidak valid.'], 400);
+        }
+    }
 }

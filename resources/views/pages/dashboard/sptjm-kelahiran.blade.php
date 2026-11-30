@@ -12,7 +12,7 @@
     <!-- End Page Title -->    
     <section class="section dashboard">
         <div class="row">
-      
+        
           <!-- Left side columns -->
           <div class="col-lg-8">                                                               
                     <div class="container-flex">
@@ -20,6 +20,7 @@
                         <div class="signup-form">
                           <form action="{{ route('SPTJMKelahiranDownload') }}" method="POST" class="register-form" id="register-form">   
                             @csrf
+                            <input type="hidden" name="type" value="SPTJMKelahiran">                            
                             <h2>SPTJM Kelahiran</h2> 
                             {{-- Form Data Yang Menyatakan --}}
                             <div class="page" id="1"> 
@@ -29,14 +30,10 @@
                                 </div>
                               </div>                                                                                                                  
                               <div class="container-page">
-                                <div class="form-group-full">
+                                <div class="form-group-full autocomplete" data-autocomplete="1" data-url="{{ route('searchPenduduk') }}">
                                   <label for="nik_1">NIK</label>
-                                  <select name="nik_1" id="nik_1" onchange="auto_fill_1()" required>
-                                      <option value=""></option>
-                                    @foreach($penduduk as $data)
-                                      <option value="{{ $data->nik }}">{{ $data->nik }}</option>
-                                    @endforeach
-                                  </select>
+                                  <input type="text" name="nik_1" id="nik_1" auto-complete="off" placeholder="Masukkan NIK" required/>
+                                  <ul class="autocomplete-list"></ul>
                                 </div>                           
                                 <div class="form-group-full">
                                     <label for="nama_1">Nama</label>
@@ -122,7 +119,7 @@
                                     </div>
                                 </div>                                                                               
                                 <div class="form-submit">                                                             
-                                  <button class="submit" type="button" onclick="showPage('2')">Selanjutnya</button>                                                                                                                   
+                                  <button class="submit" type="button" data-page="2">Selanjutnya</button>                                                                                                                   
                                 </div>
                               </div>                              
                             </div>
@@ -135,14 +132,10 @@
                                 </div>   
                               </div>                                                                                                       
                               <div class="container-page">
-                                <div class="form-group-full">
+                                <div class="form-group-full autocomplete" data-autocomplete="2" data-url="{{ route('searchPenduduk') }}">
                                   <label for="nik_2">NIK Anak</label>
-                                  <select name="nik_2" id="nik_2" onchange="auto_fill_2()" required>
-                                      <option value=""></option>
-                                    @foreach($penduduk as $data)
-                                      <option value="{{ $data->nik }}">{{ $data->nik }}</option>
-                                    @endforeach
-                                  </select>
+                                  <input type="text" name="nik_2" id="nik_2" auto-complete="off" placeholder="Masukkan NIK Anak" required/>
+                                  <ul class="autocomplete-list"></ul>
                                 </div>                           
                                 <div class="form-group-full">
                                     <label for="nama_2">Nama Anak</label>
@@ -238,8 +231,8 @@
                                     </div>
                                 </div>                                                                               
                                 <div class="form-submit">    
-                                  <button class="submit" type="button" onclick="showPage('1')">Kembali</button>                                                         
-                                  <button class="submit" type="button" onclick="showPage('3')">Selanjutnya</button>                                                           
+                                  <button class="submit" type="button" data-page="1">Kembali</button>                                                         
+                                  <button class="submit" type="button" data-page="3">Selanjutnya</button>                                                           
                                 </div>
                               </div>
                             </div>
@@ -252,14 +245,10 @@
                                 </div>
                               </div>                                                                                                         
                               <div class="container-page">
-                                <div class="form-group-full">
+                                <div class="form-group-full autocomplete" data-autocomplete="3" data-url="{{ route('searchPenduduk') }}">
                                   <label for="nik_3">NIK Ayah</label>
-                                  <select name="nik_3" id="nik_3" onchange="auto_fill_3()" required>
-                                      <option value=""></option>
-                                    @foreach($penduduk as $data)
-                                      <option value="{{ $data->nik }}">{{ $data->nik }}</option>
-                                    @endforeach
-                                  </select>
+                                  <input type="text" name="nik_3" id="nik_3" auto-complete="off" placeholder="Masukkan NIK Ayah" required/>
+                                  <ul class="autocomplete-list"></ul>
                                 </div>                           
                                 <div class="form-group-full">
                                     <label for="nama_3">Nama Ayah</label>
@@ -345,13 +334,31 @@
                                     </div>
                                 </div>                                                                               
                                 <div class="form-submit">  
-                                  <button class="submit" type="button" onclick="showPage('2')">Kembali</button>                                                            
-                                  <button class="submit" id="submit">Buat</button>                                                                                    
-                                </div>
+                                  <button class="submit" type="button" data-page="2">Kembali</button>                                                            
+                                  <button type="button" id="previewButton" class="preview" data-url="{{ route('generatePDF') }}">Preview</button>                                                                                    
+                                </div>                                
                               </div>
-                            </div>    
-                                                   
+                            </div>                                                       
                           </form>
+
+                          <div id="pdfLoading" style="display: none; margin-top: 20px;">
+                              <div class="pdf-spinner"></div>
+                              <p>Sedang membuat preview PDF, harap tunggu...</p>
+                          </div>
+                          <div id="pdfPreview" style="display: none;">
+                              <div class="button-container">
+                                <button id="downloadPDFButton" class="download">Download PDF</button>
+                              </div>                              
+                              <h4>Preview Dokumen</h4>
+                              <iframe
+                                  id="pdfFrame"
+                                  src=""
+                                  width="100%"
+                                  height="800px"
+                                  style="border: 1px solid #ddd;">
+                              </iframe>
+                          </div>
+                          
                         </div>
                       </div>
                     </div>                                

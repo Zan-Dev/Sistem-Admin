@@ -18,7 +18,7 @@ export async function previewPDF(  ){
     button.textContent = 'Memproses...';
 
     try {
-        const response = await fetch('/preview-pdf', {
+        const response = await fetch('/generate-pdf', {
             method: 'POST',
             headers: {
                 'X-CSRF-TOKEN': csrfToken,
@@ -78,5 +78,20 @@ export function initPreviewPDF() {
     on('click', '#previewButton', (e) => {
         e.preventDefault();
         previewPDF();
+    });
+
+    on('click', '#downloadPDFButton', (e) => {
+        e.preventDefault();
+        const frame = select('#pdfFrame');
+        const pdfUrl = frame.dataset.pdfUrl;
+
+        if (pdfUrl) {
+            const a = document.createElement('a');
+            a.href = pdfUrl;
+            a.download = 'preview.pdf';
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+        }
     });
 }

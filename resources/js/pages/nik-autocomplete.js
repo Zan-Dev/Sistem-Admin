@@ -48,8 +48,7 @@ function setupAutocomplete(box) {
     if (q.length < MIN_CHARS) return close();
 
     controller?.abort(); // batalkan request sebelumnya
-    controller = new AbortController();
-
+    controller = new AbortController();    
     try {
       const res = await fetch(`${searchUrl}?q=${encodeURIComponent(q)}`, {
         signal: controller.signal,

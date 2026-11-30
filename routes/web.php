@@ -137,6 +137,7 @@ Route::middleware(['auth', 'throttle:60,1'])->group(function () {
         Route::post('/perubahan-elemen-download', 'generatePerubahanElemen')->name('PerubahanElemenDownload');
 
         Route::post('/preview-pdf', 'previewPDF')->name('previewPDF');
+        Route::post('/generate-pdf', 'generatePDF')->name('generatePDF');
 
     });
 

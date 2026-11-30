@@ -8,7 +8,7 @@ const ENDPOINT = '/get-penduduk';
 // id-field di form  =>  key di JSON response
 const FIELD_MAP = {
   nama: 'nama',
-  noKK: 'noKK',
+  kkId: 'kkId',
   tempatLahir: 'tempatLahir',
   tanggalLahir: 'tanggalLahir',
   alamat: 'alamat',
@@ -22,14 +22,14 @@ const FIELD_MAP = {
 
 export async function autoFill(suffix) {
   const nikInput = document.getElementById(`nik_${suffix}`);
-  if (!nikInput?.value) return;
+  if (!nikInput?.value) return;  
 
   try {
     const res = await fetch(`${ENDPOINT}?nik=${encodeURIComponent(nikInput.value)}`, {
       headers: { Accept: 'application/json' },
-    });
+    });        
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
-    const data = await res.json();
+    const data = await res.json();    
 
     Object.entries(FIELD_MAP).forEach(([fieldId, key]) => {
       const el = document.getElementById(`${fieldId}_${suffix}`);      

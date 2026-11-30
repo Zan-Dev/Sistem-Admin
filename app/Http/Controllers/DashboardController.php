@@ -77,7 +77,7 @@ class DashboardController extends Controller
 
         return response()->json([
             'nama'            => $penduduk->nama,
-            'noKK'            => $penduduk->noKK,
+            'kkId'            => $penduduk->kkId,
             'tempatLahir'     => $penduduk->tempatLahir,
             'tanggalLahir'    => $penduduk->tanggalLahir,
             'agama'           => $penduduk->agama,
